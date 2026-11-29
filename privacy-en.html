@@ -10,9 +10,9 @@ p, li { color: #3C3934; } .sub { color: #6F6A61; margin: 0 0 28px; }
 a { color: #A8503E; } nav { margin-top: 44px; padding-top: 18px; border-top: 1px solid #D8D0C2; font-size: 15px; }
 </style></head><body><main>
 <h1>Privacy Policy</h1>
-<p class="sub">Practice Note · effective 22 November 2026, updated for version 1.1.4 · <a href="privacy.html">Tiếng Việt</a></p>
+<p class="sub">Practice Note · effective 29 November 2026, updated for version 1.2.0 · <a href="privacy.html">Tiếng Việt</a></p>
 
-<p>Your notes and everything you make in Practice Note stay on your device. The app has no accounts, no ads, and does not track you across other apps or websites. Since version 1.1.1 the app sends some anonymous usage data so I know what to fix and improve; you can turn this off at any time (see below).</p>
+<p>Your notes and everything you make in Practice Note stay on your device; the app sends data out only when you use the network features described below. The app has no ads and does not track you across other apps or websites. Since version 1.1.1 the app sends some anonymous usage data so I know what to fix and improve; you can turn this off at any time (see below).</p>
 
 <h2>Your data</h2>
 <p>Notes, handwriting, decks, paper backgrounds, imported documents and settings are stored on your own device. I, the maker of the app, cannot see them. A backup file is made only when you ask for one, and is saved where you choose.</p>
@@ -21,14 +21,22 @@ a { color: #A8503E; } nav { margin-top: 44px; padding-top: 18px; border-top: 1px
 <ul>
 <li><strong>Camera:</strong> to photograph a sheet of paper to use as a note's background. The photo stays on your device.</li>
 <li><strong>Photos:</strong> when you pick a picture as paper or insert one on a page, the app receives only the picture you chose. When you export pages and choose "Save Image", the app only adds those pages to your Photos library and reads none of your photos.</li>
-<li><strong>Local network:</strong> used only by the AI assistant feature described below.</li>
 </ul>
 
-<h2>AI assistant (optional, off by default)</h2>
-<p>If you turn this on, the app opens a port on your local network so an AI assistant running on your own computer can read and draft notes at your request. Connecting needs a key shown only in the app. Data goes straight from your device to your computer, never through a server of mine. What the assistant then does with it is governed by the policy of the assistant provider you choose. When the feature is off, the app opens no connection on the local network.</p>
+<h2>Write with AI (optional, off by default)</h2>
+<p>When you turn on Write with AI and send a request, the app sends the Practice Note server the request you wrote, a small image of the open page and the note's layout (letter size, line spacing, slant, the pens and colours on the page, the paper type, where the free space is and where existing blocks of writing are, without what they say). The Practice Note server runs on <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> and passes these to an outside AI provider to create the content. Your request and the page image are not kept. A finished result is kept on the server for at most 15 minutes, only so the app can fetch it again after a lost connection, and is then deleted.</p>
+<p>Your handwriting stays on your devices and in your own iCloud (when iCloud sync is on) and is never sent. You can delete it in Settings › Your handwriting.</p>
+<p>To prevent abuse, the app uses Apple's App Attest and DeviceCheck: they confirm a request comes from the genuine app on an Apple device and let each device receive the trial only once. They do not tell me who you are. When Write with AI is off, the app sends nothing to the Practice Note server or the AI provider.</p>
+
+<h2>Credits for Write with AI (in-app purchase)</h2>
+<ul>
+<li><strong>Credit account:</strong> each iCloud account has an anonymous credit account on the Practice Note server, recognised by a random code kept in your iCloud (without iCloud, the account belongs to the device). The server stores only the balance, each credit added or spent, and Apple's purchase transaction ids; never your name, email or Apple Account.</li>
+<li><strong>Buying credits:</strong> through Apple's in-app purchase system. Apple handles the whole payment; neither the app nor I receive your card or payment account details.</li>
+<li><strong>Refunds:</strong> if Apple refunds a pack, that pack's credits are taken back. The app does not tell Apple how many credits you used.</li>
+</ul>
 
 <h2>iCloud sync (optional, off by default)</h2>
-<p>If you turn on "Sync with iCloud", your notes, decks, labels, favorite pens and pictures are stored in your own iCloud (Apple's CloudKit service), so they appear on your other devices signed in with the same Apple Account. This data lives in your iCloud account and counts toward your iCloud storage; I cannot see it. Turning sync off stops that device from syncing; what is already in iCloud stays there until you delete it in your iCloud settings.</p>
+<p>If you turn on "Sync with iCloud", your notes, decks, labels, favorite pens, pictures and saved handwriting are stored in your own iCloud (Apple's CloudKit service), so they appear on your other devices signed in with the same Apple Account. This data lives in your iCloud account and counts toward your iCloud storage; I cannot see it. Turning sync off stops that device from syncing; what is already in iCloud stays there until you delete it in your iCloud settings.</p>
 
 <h2>Update check (optional, on by default)</h2>
 <p>Each time you open or return to the app and the device is online, the app asks Apple's App Store whether a new version is out, to let you know. The request contains only the app's identifier, nothing about you or your data. At the same time, the app reads a small settings file from the app's own website to decide whether to suggest an update; this request sends nothing about you. You can turn this off in the app's Settings ("Tell me about new versions").</p>
@@ -36,12 +44,12 @@ a { color: #A8503E; } nav { margin-top: 44px; padding-top: 18px; border-top: 1px
 <h2>Anonymous usage data (optional, on by default)</h2>
 <p>Since version 1.1.1 the app sends some anonymous information about how it is used to <a href="https://posthog.com/privacy">PostHog</a>, the analytics service I use, with servers in the United States. The purpose is to learn which features are used and where the app runs into errors, so I can fix bugs and make it better.</p>
 <ul>
-<li><strong>What is sent:</strong> events such as opening the app, making a note, worksheet or deck, reviewing cards, which screen was opened and which tool was picked; the script and template of a worksheet; error reports and reports of unexpected quits; the app version, iOS version and device type.</li>
-<li><strong>What is never sent:</strong> your handwriting, text, note names, card contents, pictures, imported documents or profile names. The app never records the screen.</li>
+<li><strong>What is sent:</strong> events such as opening the app, making a note, worksheet or deck, reviewing cards, which screen was opened and which tool was picked; the script and template of a worksheet; using Write with AI (opening the AI panel, sending a request, success or error, keeping or discarding a result, refining the whole result or one part, credits used as a range, which pack was bought); error reports and reports of unexpected quits; the app version, iOS version and device type.</li>
+<li><strong>What is never sent:</strong> your handwriting, text, note names, card contents, pictures, imported documents, profile names, the requests you write for the AI, the content it creates, page images or your credit account id. The app never records the screen.</li>
 <li><strong>Anonymous:</strong> each install has a random identifier used to count users, not tied to your name, email or Apple Account. IP addresses are not stored; PostHog uses them only to estimate country and city.</li>
 <li><strong>Not for advertising:</strong> this data is not sold, not shared with advertisers and not used to track you.</li>
 </ul>
-<p>You can turn this off in the app's Settings ("Share anonymous usage data"). Once off, the app sends nothing more. With this, the update check, iCloud sync and the AI assistant all off, the app opens no network connection at all.</p>
+<p>You can turn this off in the app's Settings ("Share anonymous usage data"). Once off, the app sends nothing more. With this, the update check, iCloud sync and Write with AI all off, the app opens no network connection at all.</p>
 
 <h2>Supporting the maker (in-app purchase)</h2>
 <p>"Support the maker" lets you send a small tip through Apple's in-app purchase system. Apple handles the whole payment; neither the app nor I receive your card or payment account details, and the app keeps no record of your tip. A tip unlocks no features.</p>
