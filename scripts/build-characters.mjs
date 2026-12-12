@@ -10,7 +10,9 @@
 // hsk2.json and jlpt_kanji.json, copied from free-note's Courses/Resources; refresh them with
 // --courses <that folder>). Everything else comes from the sources in scripts/sources.json.
 // Nothing here is written by hand per character: a fact without a source is left out.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -246,21 +248,55 @@ const zh = (s) => `<span lang="zh-Hans">${esc(s)}</span>`;
 const ja = (s) => `<span lang="ja">${esc(s)}</span>`;
 const join_ = (xs, sep = ', ') => xs.join(sep);
 
-function page({ path, depth, title, description, body, crumbs, lang = 'vi', type = 'website' }) {
+// Sharing cards (og:image): one per page that has its own, drawn later by scripts/render-cards.mjs
+// from these specs. `file` is the PNG's path in the site.
+const cards = [];
+const CARD = { width: 1200, height: 630 };
+function card(file, alt, spec) {
+  cards.push({ file, spec });
+  return { file, alt };
+}
+/** A character's card file: assets/og/chu-han/u5b66.png for 学. */
+const cardFile = (section, c) => `assets/og/${section}/u${c.codePointAt(0).toString(16)}.png`;
+
+const APP_STORE_ID = '6836213531';
+const LD = (o) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`;
+
+/**
+ * Everything in <head> after charset and viewport: title, description, canonical, Open Graph and
+ * Twitter cards, icons, the Smart App Banner and JSON-LD. `base` is how the page reaches the site
+ * root: '../' per level, or SITE itself for a page served at any address (404.html).
+ */
+function head({ title, description, canonical, type = 'website', image, base, ld = [], robots, appBanner = true }) {
+  const img = url(image.file);
+  return `<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+${robots ? `<meta name="robots" content="${robots}">\n` : ''}${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<meta name="theme-color" content="#F4EDDD">
+<link rel="icon" type="image/png" sizes="32x32" href="${base}assets/icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="${base}assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="${base}assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="${base}manifest.webmanifest">
+${appBanner ? `<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">\n` : ''}<meta property="og:type" content="${type}"><meta property="og:site_name" content="Practice Note"><meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">${
+    canonical ? `<meta property="og:url" content="${esc(canonical)}">` : ''
+  }
+<meta property="og:image" content="${esc(img)}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="${CARD.width}"><meta property="og:image:height" content="${CARD.height}"><meta property="og:image:alt" content="${esc(image.alt)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${esc(img)}"><meta name="twitter:image:alt" content="${esc(image.alt)}">
+${ld.map(LD).join('\n')}`;
+}
+
+function page({ path, depth, title, description, body, crumbs, image, lang = 'vi', type = 'website' }) {
   const up = '../'.repeat(depth);
   const canonical = url(path);
-  const breadcrumb = crumbs
-    ? `<script type="application/ld+json">${JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: crumbs.map(([name, p], i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          name,
-          item: url(p),
-        })),
-      })}</script>`
-    : '';
+  const ld = crumbs
+    ? [
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url(p) })),
+        },
+      ]
+    : [];
   const nav = crumbs
     ? `<nav class="crumbs" aria-label="Đường dẫn">${crumbs
         .map(([name, p], i) =>
@@ -270,14 +306,9 @@ function page({ path, depth, title, description, body, crumbs, lang = 'vi', type
     : '';
   return `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${esc(canonical)}">
-<meta property="og:type" content="${type}"><meta property="og:site_name" content="Practice Note">
-<meta property="og:locale" content="vi_VN"><meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}">
+${head({ title, description, canonical, type, image, base: up, ld })}
 <link rel="stylesheet" href="${up}assets/chars.css">
-${breadcrumb}</head><body><main>
+</head><body><main>
 ${nav}
 ${body}
 <footer><a href="${up}index.html">Practice Note</a> · <a href="${up}thu-tu-net/">Thứ tự nét chữ Hán và kanji</a> · <a href="${up}nguon-du-lieu/">Nguồn dữ liệu và giấy phép</a> · © 2026 Minh Le</footer>
@@ -523,6 +554,16 @@ ${neighbours(prev, next, `../hsk-${p.level}/`, `HSK ${p.level}`)}
 <p class="credit">Nét chữ: <a href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a> (từ phông Arphic, Arphic Public License). Âm đọc: Unihan (Unicode), KANJIDIC2 (EDRDG, CC BY-SA 4.0). Danh sách HSK: Complete HSK Vocabulary (MIT). <a href="../../nguon-du-lieu/">Chi tiết</a>.</p>
 ${ANIM_SCRIPT(2)}`;
   const path = `chu-han/${c}/`;
+  const image = card(cardFile('chu-han', c), `Thứ tự nét chữ Hán ${c}: ${n} nét, có đánh số · HSK ${p.level}`, {
+    panel: { art: art.defs + art.numbered },
+    kicker: `Cách viết chữ Hán · HSK ${p.level}`,
+    title: `Chữ <span class="big" lang="zh-Hans">${esc(c)}</span>`,
+    sub: [p.pinyin.slice(0, 2).join(', '), main ? `Hán Việt: ${p.hv.readings.slice(0, 2).join(', ')}` : null]
+      .filter(Boolean)
+      .map(esc)
+      .join(' · '),
+    chips: [[`${n} nét`, true], [`HSK ${p.level} · Bài ${p.lesson.number}`], ['Có hình động']],
+  });
   return {
     path,
     html: page({
@@ -531,9 +572,10 @@ ${ANIM_SCRIPT(2)}`;
       title,
       description,
       body,
+      image,
       type: 'article',
       crumbs: [
-        ['Practice Note', 'index.html'],
+        ['Practice Note', ''],
         ['Thứ tự nét', 'thu-tu-net/'],
         [`HSK ${p.level}`, `chu-han/hsk-${p.level}/`],
         [c, path],
@@ -659,6 +701,18 @@ ${neighbours(prev, next, `../n${p.level}/`, `JLPT N${p.level}`)}
 <p class="credit">Hình nét chữ trên trang này dựa trên <a href="https://kanjivg.tagaini.net">KanjiVG</a> © Ulrich Apel, CC BY-SA 3.0, và được chia sẻ theo cùng giấy phép đó. Âm đọc, số nét, bộ thủ: <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project">KANJIDIC2</a>; cách đọc của từ: JMdict (EDRDG, CC BY-SA 4.0). Cấp JLPT: danh sách của Jonathan Waller (tanos.co.uk). <a href="../../nguon-du-lieu/">Chi tiết</a>.</p>
 ${ANIM_SCRIPT(2)}`;
   const path = `kanji/${c}/`;
+  const image = card(cardFile('kanji', c), `Thứ tự nét kanji ${c}: ${n} nét, có đánh số · JLPT N${p.level}`, {
+    panel: { art: art.defs + art.numbered },
+    kicker: `Cách viết kanji · JLPT N${p.level}`,
+    title: `Kanji <span class="big" lang="ja">${esc(c)}</span>`,
+    sub: [
+      [on, kun].filter(Boolean).length ? ja([on, kun].filter(Boolean).join('、')) : null,
+      main ? esc(`Hán Việt: ${p.hv.readings.slice(0, 2).join(', ')}`) : null,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    chips: [[`${n} nét`, true], [`N${p.level} · Bài ${p.lesson.number}`], ['Có hình động']],
+  });
   return {
     path,
     html: page({
@@ -667,9 +721,10 @@ ${ANIM_SCRIPT(2)}`;
       title,
       description,
       body,
+      image,
       type: 'article',
       crumbs: [
-        ['Practice Note', 'index.html'],
+        ['Practice Note', ''],
         ['Thứ tự nét', 'thu-tu-net/'],
         [`JLPT N${p.level}`, `kanji/n${p.level}/`],
         [c, path],
@@ -719,6 +774,14 @@ ${intro}
 <p class="levels">${otherLevels}</p>
 ${list}
 ${cta(kind, 'Các chữ trên', `Các bài ${esc(name)} trong app giống hệt danh sách trên.`, 'Luyện viết các chữ này trong Practice Note')}`;
+  const shown = lessons.flatMap((x) => x.chars.filter((c) => byChar.has(c))).slice(0, 9);
+  const image = card(`assets/og/${hanzi ? `hsk-${level}` : `n${level}`}.png`, `${hanzi ? 'Chữ Hán' : 'Kanji'} ${name}: ${shown.join(' ')}… · ${fmt(count)} chữ`, {
+    panel: { chars: shown.map((c) => [c, hanzi ? 'zh-Hans' : 'ja']) },
+    kicker: `${hanzi ? 'Cách viết chữ Hán' : 'Cách viết kanji'} · ${name}`,
+    title: `${hanzi ? 'Chữ Hán' : 'Kanji'} ${esc(name)}`,
+    sub: `${fmt(count)} chữ · ${lessons.length} bài`,
+    chips: [['Thứ tự nét', true], ['Hình động'], [hanzi ? 'Pinyin' : 'Âm On, Kun'], ['Âm Hán Việt']],
+  });
   return {
     path,
     html: page({
@@ -727,8 +790,9 @@ ${cta(kind, 'Các chữ trên', `Các bài ${esc(name)} trong app giống hệt 
       title,
       description,
       body,
+      image,
       crumbs: [
-        ['Practice Note', 'index.html'],
+        ['Practice Note', ''],
         ['Thứ tự nét', 'thu-tu-net/'],
         [name, path],
       ],
@@ -763,6 +827,17 @@ function sectionPage(kind, course, pages) {
       : 'Chọn cấp JLPT. Mỗi kanji có một trang riêng với thứ tự nét đánh số, hình động, âm On, âm Kun, âm Hán Việt và từ ví dụ.'
   }</p>
 <ul class="levels-list">${items}</ul>`;
+  // Nine characters from across the levels: the first ones of each level, in turn.
+  const firsts = course.map((l) => l.lessons.flatMap((x) => x.chars));
+  const shown = [];
+  for (let i = 0; shown.length < 9 && i < 9; i++) for (const f of firsts) if (shown.length < 9 && f[i]) shown.push(f[i]);
+  const image = card(`assets/og/${hanzi ? 'chu-han' : 'kanji'}.png`, `${hanzi ? 'Chữ Hán HSK 1–6' : 'Kanji JLPT N5–N1'}: ${shown.join(' ')}… · ${fmt(total)} chữ`, {
+    panel: { chars: shown.map((c) => [c, hanzi ? 'zh-Hans' : 'ja']) },
+    kicker: hanzi ? 'Cách viết chữ Hán · HSK 1–6' : 'Cách viết kanji · JLPT N5–N1',
+    title: hanzi ? 'Chữ Hán HSK' : 'Kanji JLPT',
+    sub: `${fmt(total)} chữ, chia theo bài`,
+    chips: [['Thứ tự nét', true], ['Hình động'], [hanzi ? 'Pinyin' : 'Âm On, Kun'], ['Âm Hán Việt']],
+  });
   return {
     path,
     html: page({
@@ -771,8 +846,9 @@ function sectionPage(kind, course, pages) {
       title,
       description,
       body,
+      image,
       crumbs: [
-        ['Practice Note', 'index.html'],
+        ['Practice Note', ''],
         ['Thứ tự nét', 'thu-tu-net/'],
         [hanzi ? 'Chữ Hán HSK' : 'Kanji JLPT', path],
       ],
@@ -804,11 +880,12 @@ ${cta('hanzi', 'Mọi chữ ở đây', 'Bài học trong app giống hệt các
     html: page({
       path,
       depth: 1,
+      image: HUB_CARD,
       title: 'Thứ tự nét chữ Hán HSK và kanji JLPT: cách viết từng chữ',
       description: `Cách viết ${fmt(hanzi.length)} chữ Hán HSK 1–6 và ${fmt(kanji.length)} kanji JLPT N5–N1: thứ tự nét đánh số từng bước, hình động, âm Hán Việt, pinyin, âm On và Kun, từ ví dụ.`,
       body,
       crumbs: [
-        ['Practice Note', 'index.html'],
+        ['Practice Note', ''],
         ['Thứ tự nét', path],
       ],
     }),
@@ -849,16 +926,83 @@ ${licence('JLPT-LICENCE.txt')}
     html: page({
       path,
       depth: 1,
+      image: HUB_CARD,
       title: 'Nguồn dữ liệu và giấy phép · Practice Note',
       description:
         'Nguồn dữ liệu của các trang thứ tự nét chữ Hán và kanji: Make Me a Hanzi, KanjiVG, KANJIDIC2, JMdict, Unihan, Complete HSK Vocabulary, Kanji Data, và giấy phép của từng nguồn.',
       body,
       crumbs: [
-        ['Practice Note', 'index.html'],
+        ['Practice Note', ''],
         ['Nguồn dữ liệu', path],
       ],
     }),
   };
+}
+
+// MARK: Home page and 404
+
+const HOME_MARK = /<!-- head:start[^>]*-->[\s\S]*?<!-- head:end -->/;
+
+/** The part of index.html's <head> between its head:start and head:end comments. */
+function homeHead(hanziCount, kanjiCount) {
+  const image = card('assets/og/home.png', 'Practice Note: vở luyện viết chữ Hán, Nhật, Hàn cho iPad, iPhone và Android', {
+    panel: { icon: true },
+    kicker: 'Vở luyện viết tay',
+    title: 'Practice Note',
+    sub: 'Giấy tập tô chữ Hán, Nhật, Hàn có nét đỏ chỉ thứ tự nét, ghi chú viết tay và thẻ ghi nhớ',
+    chips: [['iPad', true], ['iPhone', true], ['Android', true]],
+    brand: false,
+  });
+  const description = `Practice Note là vở luyện viết tay cho người học tiếng Trung, Nhật, Hàn: giấy tập tô có nét đỏ chỉ thứ tự nét, ghi chú viết tay, thẻ ghi nhớ. Thứ tự nét ${fmt(hanziCount)} chữ Hán HSK và ${fmt(kanjiCount)} kanji JLPT.`;
+  // Only facts from the store listings (free-note docs/app-store/listing.md); no price or rating.
+  const app = {
+    '@type': 'MobileApplication',
+    '@id': `${SITE}#app`,
+    name: 'Practice Note',
+    alternateName: 'Practice Note: Ghi chú & Học',
+    description:
+      'Vở luyện viết tay cho người học tiếng Trung, tiếng Nhật và tiếng Hàn: giấy tập tô có chữ mẫu và nét đỏ chỉ thứ tự nét, giấy tập viết, viết lên PDF và Word, thẻ ghi nhớ viết tay.',
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'iOS, iPadOS, Android',
+    url: SITE,
+    image: url('assets/icons/icon-512.png'),
+    installUrl: `https://apps.apple.com/app/id${APP_STORE_ID}`,
+    sameAs: [`https://apps.apple.com/app/id${APP_STORE_ID}`, 'https://play.google.com/store/apps/details?id=com.minhle.practicenote'],
+    inLanguage: ['vi', 'en', 'zh-Hans', 'zh-Hant', 'ja', 'ko'],
+    author: { '@type': 'Person', name: 'Minh Le' },
+  };
+  const site = { '@type': 'WebSite', '@id': `${SITE}#website`, name: 'Practice Note', url: SITE, inLanguage: 'vi', about: { '@id': `${SITE}#app` } };
+  return `<!-- head:start (written by scripts/build-characters.mjs: edit there, then rebuild) -->
+${head({
+  title: 'Practice Note: vở luyện viết chữ Hán, Nhật, Hàn cho iPad, iPhone, Android',
+  description,
+  canonical: SITE,
+  image,
+  base: '',
+  ld: [{ '@graph': [site, app] }],
+})}
+<!-- head:end -->`;
+}
+
+/** GitHub Pages serves 404.html for any missing address, so its links are absolute. */
+function notFoundPage() {
+  const image = { file: 'assets/og/home.png', alt: 'Practice Note: vở luyện viết chữ Hán, Nhật, Hàn' };
+  return `<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+${head({ title: 'Không tìm thấy trang · Practice Note', description: 'Trang này không có hoặc đã chuyển chỗ.', image, base: SITE, robots: 'noindex', appBanner: false })}
+<link rel="stylesheet" href="${SITE}assets/chars.css">
+</head><body><main>
+<h1>Không tìm thấy trang</h1>
+<p class="lede">Trang bạn mở không có hoặc đã chuyển chỗ. Có thể bạn đang tìm:</p>
+<ul class="levels-list">
+<li><a href="${SITE}thu-tu-net/">Thứ tự nét chữ Hán và kanji</a></li>
+<li><a href="${SITE}chu-han/">Chữ Hán HSK 1–6</a>: ${[1, 2, 3, 4, 5, 6].map((l) => `<a href="${SITE}chu-han/hsk-${l}/">HSK ${l}</a>`).join(' · ')}</li>
+<li><a href="${SITE}kanji/">Kanji JLPT N5–N1</a>: ${[5, 4, 3, 2, 1].map((l) => `<a href="${SITE}kanji/n${l}/">N${l}</a>`).join(' · ')}</li>
+<li><a href="${SITE}">Practice Note: hỗ trợ và câu hỏi thường gặp</a></li>
+</ul>
+<footer><a href="${SITE}">Practice Note</a> · <a href="${SITE}privacy.html">Chính sách quyền riêng tư</a> · © 2026 Minh Le</footer>
+</main></body></html>
+`;
 }
 
 // MARK: Writing
@@ -869,6 +1013,23 @@ function write(path, html) {
   writeFileSync(file, html);
 }
 
+const sha1 = (s) => createHash('sha1').update(s).digest('hex');
+const pageFile = (path) => join(ROOT, path, path === '' || path.endsWith('/') ? 'index.html' : '');
+
+// What each generated page looked like before, so the sitemap's lastmod moves only for pages that
+// changed.
+const before = new Map();
+const walk = (dir) =>
+  existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)])) : [];
+for (const dir of GENERATED_DIRS) {
+  for (const f of walk(join(ROOT, dir))) if (f.endsWith('index.html')) before.set(f, sha1(readFileSync(f)));
+}
+const lastmodBefore = new Map(
+  existsSync(join(ROOT, 'sitemap.xml'))
+    ? [...readFileSync(join(ROOT, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]])
+    : [],
+);
+
 for (const dir of GENERATED_DIRS) rmSync(join(ROOT, dir), { recursive: true, force: true });
 
 const hanzi = buildHanzi();
@@ -876,6 +1037,18 @@ const kanji = buildKanji();
 const hanziSet = new Set(hanzi.pages.map((p) => p.c));
 const kanjiSet = new Set(kanji.pages.map((p) => p.c));
 const out = [];
+
+const hubChars = [
+  ...hanzi.course[0].lessons[0].chars.slice(0, 5).map((c) => [c, 'zh-Hans']),
+  ...kanji.course[0].lessons.flatMap((x) => x.chars).filter((c) => !hanzi.course[0].lessons[0].chars.slice(0, 5).includes(c)).slice(0, 4).map((c) => [c, 'ja']),
+];
+const HUB_CARD = card('assets/og/thu-tu-net.png', `Thứ tự nét ${fmt(hanzi.pages.length)} chữ Hán HSK và ${fmt(kanji.pages.length)} kanji JLPT`, {
+  panel: { chars: hubChars },
+  kicker: 'Cách viết chữ Hán và kanji',
+  title: 'Thứ tự nét',
+  sub: `${fmt(hanzi.pages.length)} chữ HSK · ${fmt(kanji.pages.length)} kanji`,
+  chips: [['Thứ tự nét', true], ['Hình động'], ['Âm Hán Việt']],
+});
 
 for (const [i, p] of hanzi.pages.entries()) {
   out.push(hanziPage(p, hanzi.pages[i - 1]?.c, hanzi.pages[i + 1]?.c, kanjiSet));
@@ -893,15 +1066,41 @@ out.push(creditsPage());
 for (const { path, html } of out) write(path, html);
 copyFileSync(join(SRC, 'ARPHICPL.TXT'), join(ROOT, 'nguon-du-lieu', 'ARPHICPL.txt'));
 
-// The sitemap lists the hand-written pages too. Under 50,000 URLs it is one file.
+// The home page is written by hand except for its <head> block.
+const homeFile = join(ROOT, 'index.html');
+const home = readFileSync(homeFile, 'utf8');
+if (!HOME_MARK.test(home)) {
+  console.error('index.html has no <!-- head:start --> … <!-- head:end --> block');
+  process.exit(1);
+}
+writeFileSync(homeFile, home.replace(HOME_MARK, homeHead(hanzi.pages.length, kanji.pages.length)));
+writeFileSync(join(ROOT, '404.html'), notFoundPage());
+
+// The cards scripts/render-cards.mjs draws.
+writeFileSync(join(SRC, 'cards.json'), JSON.stringify(cards));
+
+// The sitemap lists the hand-written pages too. Under 50,000 URLs it is one file. A generated page
+// keeps its lastmod while its HTML stays the same; a hand-written page's is its last commit, or
+// today while it has changes not yet committed.
 const handWritten = ['', 'privacy.html', 'privacy-en.html', 'privacy-android.html', 'privacy-android-en.html'];
 const urls = [...handWritten, ...out.map((o) => o.path)];
 const today = new Date().toISOString().slice(0, 10);
+const git = (...a) => spawnSync('git', a, { cwd: ROOT, encoding: 'utf8' });
+const lastmod = (path) => {
+  const file = pageFile(path);
+  if (handWritten.includes(path)) {
+    const rel = path || 'index.html';
+    if (git('diff', '--quiet', 'HEAD', '--', rel).status !== 0) return today;
+    return git('log', '-1', '--format=%cs', '--', rel).stdout.trim() || today;
+  }
+  const old = lastmodBefore.get(url(path));
+  return old && before.get(file) === sha1(readFileSync(file)) ? old : today;
+};
 writeFileSync(
   join(ROOT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `<url><loc>${esc(url(u))}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+${urls.map((u) => `<url><loc>${esc(url(u))}</loc><lastmod>${lastmod(u)}</lastmod></url>`).join('\n')}
 </urlset>
 `,
 );
@@ -909,7 +1108,7 @@ writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${S
 
 const problems = [...hanzi.problems, ...kanji.problems];
 console.log(
-  `${hanzi.pages.length} chữ Hán, ${kanji.pages.length} kanji, ${out.length} pages, ${urls.length} URLs in sitemap.xml`,
+  `${hanzi.pages.length} chữ Hán, ${kanji.pages.length} kanji, ${out.length} pages, ${urls.length} URLs in sitemap.xml, ${cards.length} cards (draw them: node --experimental-websocket scripts/render-cards.mjs)`,
 );
 const noHV = [...hanzi.pages, ...kanji.pages].filter((p) => !p.hv).map((p) => p.c);
 if (noHV.length) console.log(`no Hán Việt reading (left out): ${noHV.length} ${noHV.join('')}`);
