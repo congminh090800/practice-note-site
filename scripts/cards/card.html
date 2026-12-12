@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- The 1200x630 sharing card (og:image) of a page, drawn by scripts/render-cards.mjs: it calls
+     CARD.show(spec) with a spec written by scripts/build-characters.mjs, then takes a screenshot.
+     Colours as on the site (assets/chars.css). -->
+<html lang="vi"><head><meta charset="utf-8">
+<style>
+:root { --paper: #F4EDDD; --ink: #2E2C2A; --text: #3C3934; --muted: #6F6A61; --line: #D8D0C2;
+  --green: #4F7A5B; --red: #C8412F; --faint: #E2D9C8; --card: #FBF7EE; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; background: var(--paper); }
+body { color: var(--ink); font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; }
+[lang="zh-Hans"] { font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif; }
+[lang="ja"] { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
+#card { position: absolute; inset: 0; display: flex; gap: 56px; padding: 56px 64px 56px 56px; }
+.panel { flex: none; width: 518px; height: 518px; background: var(--card); border: 2px solid var(--line); border-radius: 28px;
+  padding: 18px; display: flex; align-items: center; justify-content: center; }
+.panel svg.numbered { width: 478px; height: 478px; display: block; }
+.side { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.kicker { font-size: 26px; font-weight: 700; color: var(--green); letter-spacing: .2px; margin-top: 6px; }
+h1 { font-size: 64px; line-height: 1.12; font-weight: 800; margin-top: 10px; letter-spacing: -.5px; }
+h1 .big { font-size: 1.2em; font-weight: 600; }
+.sub { font-size: 34px; color: var(--text); margin-top: 14px; line-height: 1.3; }
+.chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.chips span { font-size: 26px; font-weight: 600; padding: 8px 18px; border-radius: 999px; background: #fff; border: 2px solid var(--line); color: var(--ink); }
+.chips span.hot { background: var(--red); border-color: var(--red); color: #fff; }
+.brand { margin-top: auto; display: flex; align-items: center; gap: 18px; }
+.brand img { width: 76px; height: 76px; border-radius: 18px; border: 2px solid var(--line); }
+.brand b { display: block; font-size: 32px; line-height: 1.1; }
+.brand span { display: block; font-size: 22px; color: var(--muted); margin-top: 4px; }
+
+/* A level or section: nine of its characters. */
+.grid9 { display: grid; grid-template-columns: repeat(3, 1fr); width: 478px; height: 478px; gap: 0; }
+.grid9 div { display: flex; align-items: center; justify-content: center; font-size: 112px; line-height: 1;
+  border-right: 2px dashed var(--line); border-bottom: 2px dashed var(--line); }
+.grid9 div:nth-child(3n) { border-right: 0; } .grid9 div:nth-child(n+7) { border-bottom: 0; }
+.grid9 div:nth-child(1) { color: var(--red); }
+/* The home card: the app icon. */
+.panel.icon { padding: 0; overflow: hidden; } .panel.icon img { width: 100%; height: 100%; display: block; }
+
+/* Stroke drawings, as on the character pages. */
+svg.hanzi .d use { fill: var(--ink); }
+svg.kanji use { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+svg.kanji .d use { stroke: var(--ink); }
+svg .num circle { fill: var(--red); opacity: .9; }
+svg .num text { fill: #fff; font-weight: 700; text-anchor: middle; dominant-baseline: central; font-family: -apple-system, Arial, sans-serif; }
+</style></head><body><div id="card"></div>
+<script>
+const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+window.CARD = {
+  // spec: { panel: { art } | { chars: [[c, lang]] } | { icon: true }, kicker, title (HTML), sub (HTML),
+  //         chips: [[text, hot]], brand: false to leave out the app line at the bottom }
+  show(spec, icon) {
+    const p = spec.panel;
+    const panel = p.art
+      ? `<div class="panel">${p.art}</div>`
+      : p.chars
+        ? `<div class="panel"><div class="grid9">${p.chars.map(([c, lang]) => `<div lang="${lang}">${esc(c)}</div>`).join('')}</div></div>`
+        : `<div class="panel icon"><img src="${icon}" alt=""></div>`;
+    document.getElementById('card').innerHTML = `${panel}<div class="side">
+<div class="kicker">${esc(spec.kicker)}</div>
+<h1>${spec.title}</h1>
+${spec.sub ? `<div class="sub">${spec.sub}</div>` : ''}
+<div class="chips">${(spec.chips ?? []).map(([t, hot]) => `<span${hot ? ' class="hot"' : ''}>${esc(t)}</span>`).join('')}</div>
+${spec.brand === false ? '' : `<div class="brand"><img src="${icon}" alt=""><div><b>Practice Note</b><span>Vở luyện viết tay · iPad, iPhone, Android</span></div></div>`}
+</div>`;
+    return Promise.all([...document.images].map((i) => i.decode().catch(() => null))).then(() => document.fonts.ready).then(() => true);
+  },
+};
+</script></body></html>
