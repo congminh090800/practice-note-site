@@ -1,0 +1,15 @@
+The kanji courses (kanji_grades.json, jlpt_kanji.json) use the KANJIDIC2 and JMdict dictionary
+files: each kanji's school grade, stroke count and frequency come from KANJIDIC2, and the words of
+each lesson from JMdict's common words. These files are the property of the Electronic Dictionary
+Research and Development Group, and are used in conformance with the Group's licence.
+
+The dictionary files are made available under a Creative Commons Attribution-ShareAlike Licence
+(V4.0), and so are kanji_grades.json and jlpt_kanji.json, which are built from them.
+
+  Licence:   https://www.edrdg.org/edrdg/licence.html
+             https://creativecommons.org/licenses/by-sa/4.0/
+  KANJIDIC:  https://www.edrdg.org/wiki/index.php/KANJIDIC_Project
+  JMdict:    https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project
+
+Copyright over the files is held by James William Breen and The Electronic Dictionary Research and
+Development Group. The versions used were downloaded from edrdg.org on 2026-12-10.
