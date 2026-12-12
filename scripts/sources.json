@@ -1,0 +1,57 @@
+{
+  "_comment": "Source data for scripts/build-characters.mjs, pinned. scripts/fetch-sources.mjs downloads each file into scripts/.sources/ (not committed), checks its sha256 and unpacks archives there.",
+  "sources": [
+    {
+      "name": "makemeahanzi-graphics",
+      "url": "https://raw.githubusercontent.com/skishore/makemeahanzi/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/graphics.txt",
+      "file": "graphics.txt",
+      "sha256": "a28c478b5178e98f67f510b2d52fde08a69dc664654ef43498253b9b764d46ee"
+    },
+    {
+      "name": "makemeahanzi-dictionary",
+      "url": "https://raw.githubusercontent.com/skishore/makemeahanzi/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/dictionary.txt",
+      "file": "dictionary.txt",
+      "sha256": "744bb05d5b0742e9ee35c37791f94d56a173349b3367569e7ca11e510364d203"
+    },
+    {
+      "name": "arphic-licence",
+      "url": "https://raw.githubusercontent.com/skishore/makemeahanzi/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/APL/english/ARPHICPL.TXT",
+      "file": "ARPHICPL.TXT",
+      "sha256": "3a5e90c0957524a89e48203febcd4492ca4393678abaa7e5b4d70f3ff32b386d"
+    },
+    {
+      "name": "kanjivg",
+      "url": "https://github.com/KanjiVG/kanjivg/releases/download/r20260714/kanjivg-20260714-main.zip",
+      "file": "kanjivg-20260714-main.zip",
+      "unpack": "kanjivg",
+      "sha256": "b5df6cd2bc249dd49b8041eb99e38ba9f8dc6b9ea57962a80084b4a315d1a7fc"
+    },
+    {
+      "name": "unihan",
+      "url": "https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip",
+      "file": "Unihan-17.0.0.zip",
+      "unpack": "unihan",
+      "sha256": "f7a48b2b545acfaa77b2d607ae28747404ce02baefee16396c5d2d7a8ef34b5e"
+    },
+    {
+      "name": "kanjidic2",
+      "url": "https://github.com/scriptin/jmdict-simplified/releases/download/3.6.2%2B20261208010459/kanjidic2-en-3.6.2+20261208010459.json.tgz",
+      "file": "kanjidic2-en.json.tgz",
+      "unpack": "kanjidic2",
+      "sha256": "0dfb24d708c9550ae8433a7088ccafeced0a0af740f4eebd444da6e0a48e7bd0"
+    },
+    {
+      "name": "jmdict-common",
+      "url": "https://github.com/scriptin/jmdict-simplified/releases/download/3.6.2%2B20261208010459/jmdict-eng-common-3.6.2+20261208010459.json.tgz",
+      "file": "jmdict-eng-common.json.tgz",
+      "unpack": "jmdict",
+      "sha256": "89b3388629102753d9b548f2415affdd26c2dbcaed49d8652dc7efebf3f036cf"
+    },
+    {
+      "name": "complete-hsk-vocabulary",
+      "url": "https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/7ac65bf1a6387d35f1ade478906172a19311c7f9/complete.json",
+      "file": "complete.json",
+      "sha256": "c869a0ce353279c9333d9b42c31fc3549785e8b40673dab57ee42bc99cd14131"
+    }
+  ]
+}
