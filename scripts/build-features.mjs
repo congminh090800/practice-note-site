@@ -233,6 +233,10 @@ const kept = readFileSync(mapFile, 'utf8').split('\n').filter((line) => !/<loc>[
 const at = kept.findIndex((line) => line.startsWith('<url>')) + 1;
 kept.splice(at, 0, ...out.map(({ path }) => `<url><loc>${SITE}${path}</loc><lastmod>${next[path].date}</lastmod></url>`));
 writeFileSync(mapFile, kept.join('\n'));
+// A small sitemap of these pages alone: Search Console reads it sooner than the one of 4,900 pages.
+writeFileSync(join(ROOT, 'sitemap-features.xml'), ['<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...kept.filter((line) => /\/practice-note-site\/(<|en\/|tinh-nang\/)/.test(line)), '</urlset>', ''].join('\n'));
 
 const cardsFile = join(HERE, '.sources', 'cards.json');
 if (existsSync(cardsFile)) {
