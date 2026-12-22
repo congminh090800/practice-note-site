@@ -48,7 +48,7 @@ node --experimental-websocket scripts/render-cards.mjs   # draws the sharing car
 
 ## Trang tính năng (Việt, Anh)
 
-`tinh-nang/`, `en/`, `assets/og/features/` và đoạn giữa `<!-- features:start -->` và `<!-- features:end -->` của
+`tinh-nang/`, `en/`, `assets/og/features/` and the block between `<!-- features:start -->` and `<!-- features:end -->` in
 `index.html` are generated from `scripts/data/features.mjs` (every feature: what it does, steps, platforms,
 cost, limits, questions) by `scripts/build-features.mjs`. Edit the content there, never the pages.
 
