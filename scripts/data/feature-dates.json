@@ -1,0 +1,150 @@
+{
+ "en/": {
+  "sha": "084964943a6bed79e531922686e839c238cb0b11",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/": {
+  "sha": "8f2201296efced4bbdc21384e9d3db999c6fa11e",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/viet-bang-ai/": {
+  "sha": "9e4b7ad1319953e0583372ab9d035008ae078fde",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/giay-tap-to-chu-han-nhat-han/": {
+  "sha": "d1210ef0e9f3bfbdf5e1f47b314eac8a996cbd15",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/cham-net-chu-han-kanji/": {
+  "sha": "a9566efd08094de8eb27d2228cb461a580af20c4",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/giao-trinh-hsk-jlpt-kana-hangul/": {
+  "sha": "46ce1fb6a4a107cbd2b4ef03710ab1a7f30ea2c8",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/de-thi-thu-hsk-jlpt-topik-ielts/": {
+  "sha": "8cfd6c192070b58037fb1c5e4c23f23834718114",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/dich-chu-viet-tay/": {
+  "sha": "8fe5ae68c0cf9ded5dc6cbd26c1e0fae412d17ce",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/flash-card-viet-tay/": {
+  "sha": "c12df8ccfab10549e8f3b2e1496afa59de447fad",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/bang-che-tu-kiem-tra/": {
+  "sha": "aaf803ba09e79804773bece6e8f3488ab4787570",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/viet-len-pdf-word/": {
+  "sha": "28da07b2e9e1896f9356e7356f480cb762820822",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/chia-doi-man-hinh/": {
+  "sha": "00225a6d2d16cf4593574fc2feb94c50e2bbce62",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/tim-chu-viet-tay/": {
+  "sha": "c7d59d45fb3ab7f0a0d7b00b1063d9724496513b",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/but-viet-but-trang-tri/": {
+  "sha": "7e9f3bc4508e6a011fe9df2bc95d90912127dfdc",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/sticker-ve-tay-sticker-ai/": {
+  "sha": "746a223959443a1c1ca6d3091a35464dcdf155bb",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/giay-nhap-thuoc-bang-bookmark/": {
+  "sha": "7634757efda70a10593e4b6d2a960c2c8cfdeffa",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/lock-in-tap-trung-hoc/": {
+  "sha": "92d368b9445f67659c5dd2d34b94f05f9a7d1913",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/mau-giay-tap-viet-cornell/": {
+  "sha": "92aa569e77925881c25823068662ff2ee3d9a4cc",
+  "date": "2026-12-22"
+ },
+ "tinh-nang/dong-bo-sao-luu-ngoai-tuyen/": {
+  "sha": "07cbbf4971f7c21d917a5d50ba42306638d06086",
+  "date": "2026-12-22"
+ },
+ "en/features/": {
+  "sha": "f8a7e9d859f6250e928cf67f17e88921c6615f8c",
+  "date": "2026-12-22"
+ },
+ "en/features/ai-handwriting-notes/": {
+  "sha": "94e2233f2fdcca685033fd0496314a267c72ca2a",
+  "date": "2026-12-22"
+ },
+ "en/features/chinese-japanese-korean-tracing-worksheets/": {
+  "sha": "7ca06cd82f38e84bc4861815cacabe0d30065d49",
+  "date": "2026-12-22"
+ },
+ "en/features/stroke-order-check/": {
+  "sha": "502202acb11107fa9b8ac722400cdd03bb56823a",
+  "date": "2026-12-22"
+ },
+ "en/features/hsk-jlpt-kana-hangul-writing-courses/": {
+  "sha": "1ce22e3f364036b0cdb40a8ceeaec7626766a4f9",
+  "date": "2026-12-22"
+ },
+ "en/features/hsk-jlpt-topik-ielts-practice-tests/": {
+  "sha": "968c128b3700b8bbc1d51475a2a3ca2e68aa3a6f",
+  "date": "2026-12-22"
+ },
+ "en/features/translate-handwriting/": {
+  "sha": "afc25f8164eb38ecf463b532a72a224a136093c4",
+  "date": "2026-12-22"
+ },
+ "en/features/handwritten-flashcards/": {
+  "sha": "c163f57482d13eb714e8a4a1e2ba351b516a2b77",
+  "date": "2026-12-22"
+ },
+ "en/features/cover-tape-self-test/": {
+  "sha": "3a5aa0f3fe7e330df260c7706f73a2f8625829c9",
+  "date": "2026-12-22"
+ },
+ "en/features/write-on-pdf-and-word/": {
+  "sha": "0639eba13dd7cf80b877a4a43b828257b0726d6b",
+  "date": "2026-12-22"
+ },
+ "en/features/split-screen-notes/": {
+  "sha": "a298671d38aed0f51b26f63bda149b2c5d5a9df0",
+  "date": "2026-12-22"
+ },
+ "en/features/handwriting-search/": {
+  "sha": "99c99105a9e2c726c72853bd9176b46abf087226",
+  "date": "2026-12-22"
+ },
+ "en/features/pens-and-brushes/": {
+  "sha": "93e76fedb23381604321814f15e51160fd581a41",
+  "date": "2026-12-22"
+ },
+ "en/features/stickers-and-ai-stickers/": {
+  "sha": "7fba4b06b204cea29196a6f7a39b733934fac195",
+  "date": "2026-12-22"
+ },
+ "en/features/scratch-paper-tables-shapes-bookmarks/": {
+  "sha": "de53acfa7879c951439e1845a98b103c20c54e2d",
+  "date": "2026-12-22"
+ },
+ "en/features/lock-in-focus-timer/": {
+  "sha": "dcf50d937859f1755bc03a4c2fc960fc85a2670d",
+  "date": "2026-12-22"
+ },
+ "en/features/paper-templates/": {
+  "sha": "2d7c5b55488c2d8ddc18a2fbb0fe215517a72ae3",
+  "date": "2026-12-22"
+ },
+ "en/features/offline-sync-backup/": {
+  "sha": "096b0b7192ba6bb4f78162b59a85147204535986",
+  "date": "2026-12-22"
+ }
+}

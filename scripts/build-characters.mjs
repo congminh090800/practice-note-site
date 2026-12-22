@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FEATURES } from './data/features.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = dirname(HERE);
@@ -311,7 +312,7 @@ ${head({ title, description, canonical, type, image, base: up, ld })}
 </head><body><main>
 ${nav}
 ${body}
-<footer><a href="${up}index.html">Practice Note</a> · <a href="${up}thu-tu-net/">Thứ tự nét chữ Hán và kanji</a> · <a href="${up}nguon-du-lieu/">Nguồn dữ liệu và giấy phép</a> · © 2026 Minh Le</footer>
+<footer><a href="${up}index.html">Practice Note</a> · <a href="${up}tinh-nang/">Tính năng của app</a> · <a href="${up}thu-tu-net/">Thứ tự nét chữ Hán và kanji</a> · <a href="${up}nguon-du-lieu/">Nguồn dữ liệu và giấy phép</a> · © 2026 Minh Le</footer>
 </main></body></html>
 `;
 }
@@ -953,7 +954,7 @@ function homeHead(hanziCount, kanjiCount) {
     chips: [['iPad', true], ['iPhone', true], ['Android', true]],
     brand: false,
   });
-  const description = `Practice Note là vở luyện viết tay cho người học tiếng Trung, Nhật, Hàn: giấy tập tô có nét đỏ chỉ thứ tự nét, ghi chú viết tay, thẻ ghi nhớ. Thứ tự nét ${fmt(hanziCount)} chữ Hán HSK và ${fmt(kanjiCount)} kanji JLPT.`;
+  const description = `App ghi chú viết tay cho iPad, iPhone, Android: AI viết bằng chữ giống tay bạn, viết lên PDF, dịch, flash card, đề thi thử, giấy tập tô chữ Hán, Nhật, Hàn. Kèm thứ tự nét ${fmt(hanziCount + kanjiCount)} chữ.`;
   // Only facts from the store listings (free-note docs/app-store/listing.md); no price or rating.
   const app = {
     '@type': 'MobileApplication',
@@ -961,7 +962,8 @@ function homeHead(hanziCount, kanjiCount) {
     name: 'Practice Note',
     alternateName: 'Practice Note: Ghi chú & Học',
     description:
-      'Vở luyện viết tay cho người học tiếng Trung, tiếng Nhật và tiếng Hàn: giấy tập tô có chữ mẫu và nét đỏ chỉ thứ tự nét, giấy tập viết, viết lên PDF và Word, thẻ ghi nhớ viết tay.',
+      'App ghi chú viết tay có AI viết bằng nét chữ giống tay bạn, viết lên PDF và Word, tìm chữ viết tay, băng che, flash card và đề thi thử; giấy tập tô chữ Hán, Nhật, Hàn có nét đỏ chỉ thứ tự nét.',
+    featureList: FEATURES.map((f) => f.vi.name),
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'iOS, iPadOS, Android',
     url: SITE,
@@ -974,13 +976,14 @@ function homeHead(hanziCount, kanjiCount) {
   const site = { '@type': 'WebSite', '@id': `${SITE}#website`, name: 'Practice Note', url: SITE, inLanguage: 'vi', about: { '@id': `${SITE}#app` } };
   return `<!-- head:start (written by scripts/build-characters.mjs: edit there, then rebuild) -->
 ${head({
-  title: 'Practice Note: vở luyện viết chữ Hán, Nhật, Hàn cho iPad, iPhone, Android',
+  title: 'Practice Note: app ghi chú viết tay có AI, luyện viết chữ Hán, Nhật, Hàn',
   description,
   canonical: SITE,
   image,
   base: '',
   ld: [{ '@graph': [site, app] }],
 })}
+<link rel="alternate" hreflang="vi" href="${SITE}"><link rel="alternate" hreflang="en" href="${SITE}en/"><link rel="alternate" hreflang="x-default" href="${SITE}en/">
 <!-- head:end -->`;
 }
 

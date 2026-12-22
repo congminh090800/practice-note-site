@@ -1,0 +1,17 @@
+/* Feature pages (scripts/build-features.mjs), on top of chars.css. */
+.answer { font-size: 18px; margin: 0 0 18px; }
+.lang { float: right; }
+h3 { font-size: 17px; margin: 18px 0 4px; }
+.facts { font-size: 16px; margin-bottom: 20px; }
+.shots { display: grid; gap: 12px; margin: 0 0 8px; }
+.shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+@media (min-width: 520px) { .shots.n2 { grid-template-columns: 1fr 1fr; } .shots.n3 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 519px) { .shots img:nth-child(n+3) { display: none; } }
+.scroll { overflow-x: auto; }
+.words td { vertical-align: top; }
+.more { columns: 2; column-gap: 24px; padding-left: 20px; }
+.features { list-style: none; padding: 0; }
+.features li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.features span { display: block; font-size: 16px; }
+.plans dt { font-weight: 600; margin-top: 10px; }
+.plans dd { margin: 0; }

@@ -45,3 +45,20 @@ node --experimental-websocket scripts/render-cards.mjs   # draws the sharing car
   `BreadcrumbList` on generated pages, `WebSite` + `MobileApplication` on the home page (store facts
   only: no price or rating). The sitemap's `lastmod` moves only when a page's HTML changes.
 - `.nojekyll` makes GitHub Pages publish the files as they are, without a Jekyll build.
+
+## Trang tính năng (Việt, Anh)
+
+`tinh-nang/`, `en/`, `assets/og/features/` và đoạn giữa `<!-- features:start -->` và `<!-- features:end -->` của
+`index.html` are generated from `scripts/data/features.mjs` (every feature: what it does, steps, platforms,
+cost, limits, questions) by `scripts/build-features.mjs`. Edit the content there, never the pages.
+
+```bash
+node scripts/build-characters.mjs                # first: it writes sitemap.xml and the card list anew
+node scripts/build-features.mjs                  # add --shots ~/Movies/PracticeNote-AI-kit to redo the screenshots
+node --experimental-websocket scripts/render-cards.mjs
+```
+
+- When a new iOS version is live, set `IOS_LIVE` in `scripts/data/features.mjs` (text for 1.5.0 waits on it) and rebuild.
+- Claims are checked against the apps: no superlatives, no prices, and what a platform lacks is said.
+- `scripts/data/feature-dates.json` keeps each page's hash and date, so `lastmod` moves only when the page changes.
+- Links carry `ct=web-<lang>-<feature>` (App Store) and the same `utm_campaign` (Google Play).
