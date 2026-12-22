@@ -2,8 +2,8 @@
 // Every claim here is checked against the two apps and their store listings: no superlatives, no
 // prices (they differ by country and change), and what one platform lacks is said.
 
-/** The iOS version in the App Store. Parts of the text wait for 1.5.0: raise this once it is live. */
-export const IOS_LIVE = '1.4.6';
+/** The iOS version the pages describe: the live one, or the next when the owner says so. */
+export const IOS_LIVE = '1.5.0';
 const has150 = IOS_LIVE.localeCompare('1.5.0', undefined, { numeric: true }) >= 0;
 const by150 = (live, before) => (has150 ? live : before);
 

@@ -4,7 +4,7 @@
   "date": "2026-12-22"
  },
  "tinh-nang/": {
-  "sha": "8f2201296efced4bbdc21384e9d3db999c6fa11e",
+  "sha": "3d71fc92b63af5d45c8690c45481243f21d36ab7",
   "date": "2026-12-22"
  },
  "tinh-nang/viet-bang-ai/": {
@@ -20,11 +20,11 @@
   "date": "2026-12-22"
  },
  "tinh-nang/giao-trinh-hsk-jlpt-kana-hangul/": {
-  "sha": "46ce1fb6a4a107cbd2b4ef03710ab1a7f30ea2c8",
+  "sha": "6d5208f38f99ce4ad6156afc06e1e4776db88bd3",
   "date": "2026-12-22"
  },
  "tinh-nang/de-thi-thu-hsk-jlpt-topik-ielts/": {
-  "sha": "8cfd6c192070b58037fb1c5e4c23f23834718114",
+  "sha": "e5a031f0dc18ab587b1c0b624beed2d0f1718adf",
   "date": "2026-12-22"
  },
  "tinh-nang/dich-chu-viet-tay/": {
@@ -64,7 +64,7 @@
   "date": "2026-12-22"
  },
  "tinh-nang/lock-in-tap-trung-hoc/": {
-  "sha": "92d368b9445f67659c5dd2d34b94f05f9a7d1913",
+  "sha": "585ec0006f8fb1543455068d9a07f782ede5a3bf",
   "date": "2026-12-22"
  },
  "tinh-nang/mau-giay-tap-viet-cornell/": {
@@ -76,7 +76,7 @@
   "date": "2026-12-22"
  },
  "en/features/": {
-  "sha": "f8a7e9d859f6250e928cf67f17e88921c6615f8c",
+  "sha": "e3cd16406d6afed6e0673d11485eea1b1b74073a",
   "date": "2026-12-22"
  },
  "en/features/ai-handwriting-notes/": {
@@ -92,11 +92,11 @@
   "date": "2026-12-22"
  },
  "en/features/hsk-jlpt-kana-hangul-writing-courses/": {
-  "sha": "1ce22e3f364036b0cdb40a8ceeaec7626766a4f9",
+  "sha": "e8e75d0d4323f2a593f0b3d7425342eb820215a5",
   "date": "2026-12-22"
  },
  "en/features/hsk-jlpt-topik-ielts-practice-tests/": {
-  "sha": "968c128b3700b8bbc1d51475a2a3ca2e68aa3a6f",
+  "sha": "6bd5ffd9859b37bb6a8770a5a571f439015926e8",
   "date": "2026-12-22"
  },
  "en/features/translate-handwriting/": {
@@ -136,7 +136,7 @@
   "date": "2026-12-22"
  },
  "en/features/lock-in-focus-timer/": {
-  "sha": "dcf50d937859f1755bc03a4c2fc960fc85a2670d",
+  "sha": "f718e778e6e306e7034c1a5cb589c10acfb13996",
   "date": "2026-12-22"
  },
  "en/features/paper-templates/": {
