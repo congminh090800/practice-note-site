@@ -87,6 +87,26 @@ const figure = (img, l, alt, up, eager) => {
   return `<img src="${up}${file}" width="${w}" height="${h}" alt="${esc(alt)}"${eager ? '' : ' loading="lazy"'}>`;
 };
 
+// MARK: Links to the stroke-order pages, so Google reaches single characters from pages it already knows.
+// Vietnamese pages only: the character pages are in Vietnamese.
+
+/** The characters of a level in lesson order, read from the level page build-characters.mjs wrote. */
+function charsOf(section, level) {
+  const html = readFileSync(join(ROOT, section, level, 'index.html'), 'utf8');
+  const found = [...html.matchAll(/<li><a href="\.\.\/([^"/]+)\/"><b>/g)].map((m) => m[1]);
+  if (!found.length) throw new Error(`${section}/${level}: no characters found`);
+  return [...new Set(found)];
+}
+const CHAR_SETS = [
+  { name: 'Chữ Hán HSK 1', section: 'chu-han', level: 'hsk-1', lang: 'zh-Hans', levels: [1, 2, 3, 4, 5, 6].map((n) => [`HSK ${n}`, `hsk-${n}`]) },
+  { name: 'Kanji JLPT N5', section: 'kanji', level: 'n5', lang: 'ja', levels: [5, 4, 3, 2, 1].map((n) => [`N${n}`, `n${n}`]) },
+].map((x) => ({ ...x, chars: charsOf(x.section, x.level) }));
+/** How many characters of each level a feature page links to. */
+const CHAR_LINKS = { tracing: 40, stroke: Infinity, courses: Infinity };
+const charLinks = (up, count, h = 'h3') => CHAR_SETS.map((x) => `<${h}>${x.name}</${h}>
+<p class="chars" lang="${x.lang}">${x.chars.slice(0, count).map((c) => `<a href="${up}${x.section}/${c}/">${decodeURIComponent(c)}</a>`).join(' ')}</p>
+<p>Xem cả cấp: ${x.levels.map(([n, d]) => `<a href="${up}${x.section}/${d}/">${n}</a>`).join(' · ')}</p>`).join('\n');
+
 // MARK: Pages
 
 const cards = [];
@@ -145,7 +165,9 @@ function featurePage(f, l) {
 <section><h2>${t.how}</h2>${ul(c.steps, 'ol')}</section>
 <section><h2>${t.limits}</h2>${ul(c.limits)}</section>
 ${faqs(l, c.faq)}
-${cta(l, f.id)}
+${l === 'vi' && CHAR_LINKS[f.id] ? `<section><h2><a href="${up}thu-tu-net/">Thứ tự nét từng chữ</a></h2><p>Chạm vào một chữ để xem nét đánh số, hình động, cách đọc và từ ví dụ.</p>
+${charLinks(up, CHAR_LINKS[f.id])}</section>
+` : ''}${cta(l, f.id)}
 <section><h2>${t.more}</h2><ul class="more">${FEATURES.filter((x) => x !== f).map((x) => `<li><a href="${up}${pathOf(x, l)}">${esc(x[l].name)}</a></li>`).join('')}</ul></section>`,
   });
 }
@@ -211,12 +233,17 @@ const MARK = /<!-- features:start[^>]*-->[\s\S]*?<!-- features:end -->/;
 const homeFile = join(ROOT, 'index.html');
 const home = readFileSync(homeFile, 'utf8');
 if (!MARK.test(home)) throw new Error('index.html has no features:start … features:end block');
-writeFileSync(homeFile, home.replace(MARK, () => `<!-- features:start (written by scripts/build-features.mjs) -->
+const CHARS_MARK = /<!-- chars:start[^>]*-->[\s\S]*?<!-- chars:end -->/;
+if (!CHARS_MARK.test(home)) throw new Error('index.html has no chars:start … chars:end block');
+const newHome = home.replace(CHARS_MARK, () => `<!-- chars:start (written by scripts/build-features.mjs) -->
+${charLinks('', 40)}
+<!-- chars:end -->`).replace(MARK, () => `<!-- features:start (written by scripts/build-features.mjs) -->
 <h2>Tính năng</h2>
 <ul>${FEATURES.map((f) => `<li><a href="${pathOf(f, 'vi')}">${esc(f.vi.name)}</a>: ${esc(f.vi.answer.split('. ')[0].replace(/\.$/, ''))}.</li>`).join('\n')}</ul>
 <p><a href="${T.vi.list}">Tất cả tính năng, phần nào miễn phí, phần nào cần gói</a></p>
 <p><a href="${esc(store('vi', 'home').ios)}">${T.vi.ios}</a> · <a href="${esc(store('vi', 'home').android)}">${T.vi.android}</a></p>
-<!-- features:end -->`));
+<!-- features:end -->`);
+writeFileSync(homeFile, newHome);
 
 // Sitemap: a page's date moves only when its HTML changes.
 const datesFile = join(HERE, 'data', 'feature-dates.json');
@@ -231,6 +258,10 @@ writeFileSync(datesFile, `${JSON.stringify(next, null, 1)}\n`);
 const mapFile = join(ROOT, 'sitemap.xml');
 const kept = readFileSync(mapFile, 'utf8').split('\n').filter((line) => !/<loc>[^<]*\/practice-note-site\/(en|tinh-nang)\//.test(line));
 const at = kept.findIndex((line) => line.startsWith('<url>')) + 1;
+if (newHome !== home) {
+  const i = kept.findIndex((line) => line.includes(`<loc>${SITE}</loc>`));
+  kept[i] = kept[i].replace(/<lastmod>[^<]*/, `<lastmod>${today}`);
+}
 kept.splice(at, 0, ...out.map(({ path }) => `<url><loc>${SITE}${path}</loc><lastmod>${next[path].date}</lastmod></url>`));
 writeFileSync(mapFile, kept.join('\n'));
 // A small sitemap of these pages alone: Search Console reads it sooner than the one of 4,900 pages.

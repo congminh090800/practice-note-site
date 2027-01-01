@@ -62,4 +62,6 @@ node --experimental-websocket scripts/render-cards.mjs
 - Claims are checked against the apps: no superlatives, no prices, and what a platform lacks is said.
 - `scripts/data/feature-dates.json` keeps each page's hash and date, so `lastmod` moves only when the page changes.
 - Links carry `ct=web-<lang>-<feature>` (App Store) and the same `utm_campaign` (Google Play).
+- The stroke-order links on the home page (between `<!-- chars:start -->` and `<!-- chars:end -->`) and on the Vietnamese
+  worksheet, stroke-check and course pages come from the HSK 1 and N5 level pages; how many per page is `CHAR_LINKS`.
 - `sitemap-features.xml` lists only the home and feature pages; both sitemaps are submitted in Search Console.
